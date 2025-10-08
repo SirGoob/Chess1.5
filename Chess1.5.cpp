@@ -4,12 +4,6 @@
 #include "pieces.h"
 #include "boardOperations.h"
 
-
-#define DEBUG
-
-
-
-
 int main() {
 	/*int width, height;
 	std::cout << "How wide do you want the board? (max of 8): ";
@@ -18,8 +12,7 @@ int main() {
 	std::cout << "How tall do you want the board?: ";
 	std::cin >> height;*/
 
-	//makeBoard(8, 8);
-	generateStandard();
+	makeBoard(8, 8, generateStandard());
 	/*std::vector<int> test{1 ,2, 3};
 	std::cout << test.size() << '\n';
 	std::cout << test.capacity() << '\n';

@@ -84,21 +84,25 @@ void buildRow(int width, int height, std::vector<piece> boardState) {
 	algNotCount++;
 }
 
-void generateStandard() 
+std::vector<piece> generateStandard() 
 {
 	const int width{ 8 };
 	const int height{ 8 };
 	width;
 	height;
 
-	std::vector<piece> board(static_cast<size_t>((8 * 8) -1));
+	std::vector<piece> board(static_cast<size_t>(width * height));
+
 #ifdef DEBUG
 	std::cout << board.size() << "\n";
 	std::cout << board.capacity() << "\n";
 #endif
-	for (int i{ 0 }; i < sqrt(board.capacity()) + 1; i++)
+
+	for (int i{ 0 }; i < width * 2; i++)
 	{
-		if (i == 0 || i == 7) {
+		if (i >= 8) { 
+			board.at(static_cast<size_t>(i)) = piece::blackPawn();
+		} else if (i == 0 || i == 7) {
 			board.at(static_cast<size_t>(i))= piece::blackRook();
 		} else if (i == 1 || i == 6) {
 			board.at(static_cast<size_t>(i)) = piece::blackKnight();
@@ -109,16 +113,34 @@ void generateStandard()
 		} else if (i == 4) {
 			board.at(static_cast<size_t>(i)) = piece::blackKing();
 		}
-#ifdef DEBUG
+	}
 
-		std::cout << board[static_cast<size_t>(i)].name << "\n";
-#endif
+	for (int i{ static_cast<int>(board.capacity()) - (width * 2) }; i <= board.capacity(); i++)
+	{
+		if (i <= 55) {
+			board.at(static_cast<size_t>(i)) = piece::whitePawn();
+		} else if (i == 56 || i == 63) {
+			board.at(static_cast<size_t>(i)) = piece::whiteRook();
+		} else if (i == 57 || i == 62) {
+			board.at(static_cast<size_t>(i)) = piece::whiteKnight();
+		} else if (i == 58 || i == 61) {
+			board.at(static_cast<size_t>(i)) = piece::whiteBishop();
+		} else if (i == 59) {
+			board.at(static_cast<size_t>(i)) = piece::whiteQueen();
+		} else if (i == 60) {
+			board.at(static_cast<size_t>(i)) = piece::whiteKing();
+		}
 	}
 #ifdef DEBUG
-	std::cout << board.size() << "\n";
-	std::cout << board.capacity() << "\n";
+	for (int i{ 0 }; i < board.capacity(); i++)
+	{
+		std::cout << board[static_cast<size_t>(i)].name << ' ';
+		if (!((i + 1) % 8))
+			std::cout << '\n';
+	}
 #endif
 
+	return board;
 }
 
 void makeBoard(int width, int height,std::vector<piece> boardState)
