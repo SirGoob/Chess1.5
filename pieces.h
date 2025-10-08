@@ -23,7 +23,7 @@ public:
     char team;
     bool moved;
     bool promotable = false;
-    piece() : name('S'), team(' '), moved(false), promotable(false) {};
+    piece() : name(' '), team(' '), moved(false), promotable(false) {};
 
     piece(char pieceName, char pieceTeam, bool pieceMoved)
     {

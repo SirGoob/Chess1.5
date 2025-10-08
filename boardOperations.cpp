@@ -1,88 +1,8 @@
 #include <iostream>
 #include <vector>
-#include <cmath>
 #include "pieces.h"
 #include "boardOperations.h"
 #define DEBUG
-
-
-char algebraicNotation[8] = { 'a','b','c','d','e','f','g','h' };
-
-// Keeps track of how many times the function has been runl
-static int algNotCount{ 0 };
-
-void buildRow(int width, int height, std::vector<piece> boardState) {
-	boardState;
-	
-	//adjusted width when translating into text
-	const int textWidth{ 6 + ((width - 1) * 5) };
-
-	// Well how would that work...
-	if (height <= 0 || width <= 0)
-	{
-		std::cout << "Hmmmm... Hmmmm...\n";
-		return;
-	}
-
-
-	/*// If the height is over 10, it isn't properly aligned. This gets the
-	// amount of spaces needed to properly align them IN THEORY. In practice
-	// it would still be unaligned since... yknow. Bigger numbers wider. I can
-	// find a way to fix it later, but for now I can request 8x8
-	if (algNotCount == 0) {
-		static int numSpaces{ 0 };
-		int i = height;
-		while (i > 0) {
-			i /= 10;
-			numSpaces++;
-		}
-		std::cout << numSpaces << "\n";
-	}*/
-
-	// Prints final dividing row and algebraic notation 
-	if (algNotCount == height)
-	{
-
-		std::cout << "  ";
-		for (int i = 0; i < textWidth; i++)
-		{
-			std::cout << "-";
-		}
-		std::cout << "\n";
-		std::cout << " ";
-
-		for (int i{ 0 }; i < width; i++)
-		{
-			std::cout << "    " << algebraicNotation[i];
-		}
-		std::cout << "\n";
-		return;
-	}
-
-	// Prints dividing rows
-	std::cout << "  ";
-	for (int i = 0; i < textWidth; i++)
-	{
-		std::cout << "-";
-	}
-	std::cout << "\n";
-
-	// Prints row number and pipes separating "squares"
-
-	std::cout << height - algNotCount << " ";
-	for (int i{ 0 }; i < textWidth; i++)
-	{
-		if ((i % 5) == 0) {
-			std::cout << "|";
-		}
-		else {
-			std::cout << " ";
-		}
-	}
-	std::cout << "\n";
-		
-	algNotCount++;
-}
 
 std::vector<piece> generateStandard() 
 {
@@ -92,11 +12,6 @@ std::vector<piece> generateStandard()
 	height;
 
 	std::vector<piece> board(static_cast<size_t>(width * height));
-
-#ifdef DEBUG
-	std::cout << board.size() << "\n";
-	std::cout << board.capacity() << "\n";
-#endif
 
 	for (int i{ 0 }; i < width * 2; i++)
 	{
@@ -131,24 +46,72 @@ std::vector<piece> generateStandard()
 			board.at(static_cast<size_t>(i)) = piece::whiteKing();
 		}
 	}
-#ifdef DEBUG
-	for (int i{ 0 }; i < board.capacity(); i++)
-	{
-		std::cout << board[static_cast<size_t>(i)].name << ' ';
-		if (!((i + 1) % 8))
-			std::cout << '\n';
-	}
-#endif
-
 	return board;
 }
 
+/* 
+* algNotation___ -> Algebraic notation for the chest board
+* tracker -> keeps track of index when putting pieces onto board
+* textWidth -> 	how many characters wide the board is
+* 
+*/
 void makeBoard(int width, int height,std::vector<piece> boardState)
-{	
-	for (int i{ 0 }; i <= height; i++) {
-		buildRow(width, height, boardState);
-	}
-	if (algNotCount == height)
-		algNotCount = 0;
-}
+{
+	char algNotationLtr[8] = { 'a','b','c','d','e','f','g','h' };
 
+	std::vector<int> algNotationNums;
+	for (int i = height; i > 0; i--)
+		algNotationNums.push_back(i);
+	
+	size_t tracker{ 0 };
+	
+	const int textWidth{ 6 + ((width - 1) * 5) };
+
+	// Generates board
+	for (int i{ 0 }; i< (width + height) + 1; i++)
+	{
+		// creates final dividing line and algebraic letter notation
+		if (i == (width + height))
+		{
+			std::cout << "  ";
+			for (int j{ 0 }; j < textWidth; j++)
+			{
+				std::cout << "-";
+			}
+			std::cout << "\n";
+
+			std::cout << ' ';
+			for (int j{ 0 }; j < width; j++)
+			{
+				std::cout << "    " << algNotationLtr[j];
+			}
+			std::cout << "\n";
+			return;
+		}
+
+		// Creates dividing rows when even, squares with pieces when odd
+		if (((i % 2) == 0))
+		{
+			std::cout << "  ";
+			for (int j{ 0 }; j < textWidth; j++)
+			{
+				std::cout << "-";
+			}
+			std::cout << "\n";
+		} else {
+			std::cout << algNotationNums[static_cast<size_t>(i/2)] << " ";
+			for (int j{ 0 }; j < width; j++)
+			{
+				// Case to print king as KNG and Knights as K for clarity
+				if(boardState[tracker].name == 'K')
+					std::cout << '|' << boardState[tracker].team << "KNG";
+				else if (boardState[tracker].name == 'H')
+					std::cout << '|' << ' ' << boardState[tracker].team << 'K' << ' ';
+				else
+					std::cout << '|' << ' ' << boardState[tracker].team << boardState[tracker].name << ' ';
+				tracker++;
+			}
+			std::cout << "|\n";
+		}
+	}
+}
