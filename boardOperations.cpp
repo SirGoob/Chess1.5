@@ -1,8 +1,58 @@
 #include <iostream>
 #include <vector>
+#include <cstdlib>
 #include "pieces.h"
 #include "boardOperations.h"
-#define DEBUG
+//#define DEBUG
+
+
+int algNotToI(std::string_view pos, int width)
+{
+	switch (pos.front())
+	{
+	case 'a':
+		//std::cout << (width * (pos.back() - '1'));
+		return (width * (pos.back() - '1'));
+	case 'b':
+		//std::cout << (width * (pos.back() - '1') + 1);
+		return (width * (pos.back() - '1') + 1);
+	case 'c':
+		//std::cout << (width * (pos.back() - '1') +2);
+		return (width * (pos.back() - '1') + 2);
+	case 'd':
+		//std::cout << (width * (pos.back() - '1') + 3);
+		return (width * (pos.back() - '1') + 3);
+	case 'e':
+		//std::cout << (width * (pos.back() - '1') +4);
+		return (width * (pos.back() - '1') + 4);
+	case 'f':
+		//std::cout << (width * (pos.back() - '1') + 5);
+		return (width * (pos.back() - '1') + 5);
+	case 'g':
+		//std::cout << (width * (pos.back() - '1') +6);
+		return (width * (pos.back() - '1') + 6);
+	case 'h':
+		//std::cout << (width * (pos.back() - '1') + 7);
+		return (width * (pos.back() - '1') + 7);
+	}
+	return -1;
+}
+
+/*std::vector<size_t> move(std::vector<piece> boardState)
+{
+	std::string algNtnPos;
+	std::cout << "What piece would you like to move (input board position):";
+	std::cin >> algNtnPos;
+
+	int vectorPos = algNotToI(algNtnPos, static_cast<int>(boardState.capacity()));
+	piece selectedPiece = boardState[static_cast<size_t>(vectorPos)];
+
+	std::cout << "Where would you like to move the piece?";
+
+	return;
+
+
+}*/
 
 std::vector<piece> generateStandard() 
 {
@@ -13,9 +63,13 @@ std::vector<piece> generateStandard()
 
 	std::vector<piece> board(static_cast<size_t>(width * height));
 
+#ifdef DEBUG
+	std::cout << "The size of this board is: " << board.size() << '\n';
+#endif
+
 	for (int i{ 0 }; i < width * 2; i++)
 	{
-		if (i >= 8) { 
+		if (i >= width) { 
 			board.at(static_cast<size_t>(i)) = piece::blackPawn();
 		} else if (i == 0 || i == 7) {
 			board.at(static_cast<size_t>(i))= piece::blackRook();
@@ -30,7 +84,7 @@ std::vector<piece> generateStandard()
 		}
 	}
 
-	for (int i{ static_cast<int>(board.capacity()) - (width * 2) }; i <= board.capacity(); i++)
+	for (int i{ static_cast<int>(board.size()) - (width * 2) }; i <= board.size(); i++)
 	{
 		if (i <= 55) {
 			board.at(static_cast<size_t>(i)) = piece::whitePawn();
@@ -46,6 +100,8 @@ std::vector<piece> generateStandard()
 			board.at(static_cast<size_t>(i)) = piece::whiteKing();
 		}
 	}
+
+
 	return board;
 }
 

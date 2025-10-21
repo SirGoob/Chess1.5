@@ -1,4 +1,9 @@
 #pragma once
+#include <cmath>
+#include <vector>
+#include <string>
+#include <iostream>
+
 
 /* Piece names are the following:
 * K - King (Will be displayed as B/W KNG to differentiate from knight)
@@ -17,6 +22,9 @@
 * I want these things to be changeable
 */
 
+// Given a position in algebraic notation, converts it to an index for vector access
+int algNotToI(std::string_view pos, int width);
+
 class piece {
 public:
     char name;
@@ -33,7 +41,7 @@ public:
         if (name == 'P')
             promotable = true;
     }
-
+    
     static piece blackPawn()   { return piece('P', 'B', false); }
     static piece blackQueen()  { return piece('Q', 'B', false); }
     static piece blackKing()   { return piece('K', 'B', false); }
@@ -47,4 +55,9 @@ public:
     static piece whiteKnight() { return piece('H', 'W', false); }
     static piece whiteRook()   { return piece('R', 'W', false); }
     static piece whiteBishop() { return piece('B', 'W', false); }
+
+    // Add horizontal as a static member function declaration
+    static std::vector<size_t> rookMove(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> bishopMove(int width, size_t piecePos, const std::vector<piece>& boardState);
+
 };

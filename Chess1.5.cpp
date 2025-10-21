@@ -12,7 +12,7 @@ int main() {
 	std::cout << "How tall do you want the board?: ";
 	std::cin >> height;*/
 
-	makeBoard(8, 8, generateStandard());
-
-
+	//makeBoard(8, 8, generateStandard());
+	//piece::rookMove(8, 16, generateStandard());
+	piece::bishopMove(8, 36, generateStandard());
 }

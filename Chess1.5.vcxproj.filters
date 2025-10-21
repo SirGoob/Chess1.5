@@ -18,10 +18,10 @@
     <ClCompile Include="Chess1.5.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="pieces.cpp">
+    <ClCompile Include="boardOperations.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="boardOperations.cpp">
+    <ClCompile Include="pieces.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
