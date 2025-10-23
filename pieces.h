@@ -57,7 +57,11 @@ public:
     static piece whiteBishop() { return piece('B', 'W', false); }
 
     // Add horizontal as a static member function declaration
-    static std::vector<size_t> rookMove(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> bishopMove(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> rookMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> bishopMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> pawnMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> knightMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+
+
 
 };
