@@ -15,8 +15,9 @@ int main() {
 	//makeBoard(8, 8, generateStandard());
 	//piece::rookMoveList(8, 16, generateStandard());
 	//piece::bishopMoveList(8, 36, generateStandard());
-	//piece::bishopMoveList(8, 36, generateStandard());
-	piece::knightMoveList(8, 49, generateStandard());
+	//piece::knightMoveList(8, 49, generateStandard());
+	//piece::queenMoveList(8, 16, generateStandard());
+	piece::kingMoveList(8, 15, generateStandard());
 
 
 }

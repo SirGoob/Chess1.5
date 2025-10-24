@@ -58,9 +58,11 @@ public:
 
     // Add horizontal as a static member function declaration
     static std::vector<size_t> rookMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> knightMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
     static std::vector<size_t> bishopMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
     static std::vector<size_t> pawnMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> knightMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> queenMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> kingMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
 
 
 

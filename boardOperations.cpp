@@ -64,7 +64,7 @@ std::vector<piece> generateStandard()
 	std::vector<piece> board(static_cast<size_t>(width * height));
 
 #ifdef DEBUG
-	std::cout << "The size of this board is: " << board.size() << '\n';
+	std::cout << "The size of this board is: " << board.capacity() << '\n';
 #endif
 
 	for (int i{ 0 }; i < width * 2; i++)
