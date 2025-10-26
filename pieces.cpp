@@ -1,9 +1,23 @@
 #include "pieces.h"
+#include "boardOperations.h"
 #include <stdio.h>
 #include<cmath>
 
 #define DEBUG
 
+//void move(std::vector<piece> &boardState)
+//{
+//	std::string algNtnPos;
+//	std::cout << "What piece would you like to move (input board position):";
+//	std::cin >> algNtnPos;
+//
+//	int vectorPos = algNotToI(algNtnPos, static_cast<int>(boardState.capacity()));
+//	piece selectedPiece = boardState[static_cast<size_t>(vectorPos)];
+//
+//	std::cout << "Where would you like to move the piece?";
+//
+//	return ;
+//}
 
 // Returns true if the given and chosen piece aren't the same, false otherwise
 bool sameTeamCheck(size_t chosenPiecePos, size_t indexPiecePos, const std::vector<piece>& boardState)
@@ -261,7 +275,6 @@ std::vector<size_t> piece::queenMoveList(int width, size_t piecePos, const std::
 
 }
 
-
 //Retrieves all available moves to a King from a given square
 std::vector<size_t> piece::kingMoveList(int width, size_t piecePos, const std::vector<piece>& boardState)
 {
@@ -277,7 +290,6 @@ std::vector<size_t> piece::kingMoveList(int width, size_t piecePos, const std::v
 	// up
 	if (chosenPieceRow != 1)
 		modifyMoves(piecePos - width, boardState[piecePos - width].team, boardState[piecePos].team, moveList);
-
 	// down
 	if (chosenPieceRow != boardSize/width)
 		modifyMoves(piecePos + width, boardState[piecePos + width].team, boardState[piecePos].team, moveList);
@@ -315,8 +327,6 @@ std::vector<size_t> piece::kingMoveList(int width, size_t piecePos, const std::v
 	}
 	return moveList;
 }
-
-
 
 //Retrieves all available moves to a Pawn from a given square
 std::vector<size_t> piece::pawnMoveList(int width, size_t piecePos, const std::vector<piece>& boardState)

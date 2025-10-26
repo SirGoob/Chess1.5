@@ -1,147 +1,96 @@
 #include <iostream>
 #include <vector>
 #include <cstdlib>
+#include <algorithm>
+#include <cctype>
 #include "pieces.h"
 #include "boardOperations.h"
-//#define DEBUG
+#define DEBUG
 
-
-int algNotToI(std::string_view pos, int width)
+size_t algNotToI(std::string_view pos, boards board)
 {
-	switch (pos.front())
+	char colLetter;
+	int rowNum;
+
+	if (pos.length() != 2)
 	{
-	case 'a':
-		//std::cout << (width * (pos.back() - '1'));
-		return (width * (pos.back() - '1'));
-	case 'b':
-		//std::cout << (width * (pos.back() - '1') + 1);
-		return (width * (pos.back() - '1') + 1);
-	case 'c':
-		//std::cout << (width * (pos.back() - '1') +2);
-		return (width * (pos.back() - '1') + 2);
-	case 'd':
-		//std::cout << (width * (pos.back() - '1') + 3);
-		return (width * (pos.back() - '1') + 3);
-	case 'e':
-		//std::cout << (width * (pos.back() - '1') +4);
-		return (width * (pos.back() - '1') + 4);
-	case 'f':
-		//std::cout << (width * (pos.back() - '1') + 5);
-		return (width * (pos.back() - '1') + 5);
-	case 'g':
-		//std::cout << (width * (pos.back() - '1') +6);
-		return (width * (pos.back() - '1') + 6);
-	case 'h':
-		//std::cout << (width * (pos.back() - '1') + 7);
-		return (width * (pos.back() - '1') + 7);
+		std::cout << "Improper notation.\n";
+		return NULL;
 	}
-	return -1;
-}
 
-/*std::vector<size_t> move(std::vector<piece> boardState)
-{
-	std::string algNtnPos;
-	std::cout << "What piece would you like to move (input board position):";
-	std::cin >> algNtnPos;
-
-	int vectorPos = algNotToI(algNtnPos, static_cast<int>(boardState.capacity()));
-	piece selectedPiece = boardState[static_cast<size_t>(vectorPos)];
-
-	std::cout << "Where would you like to move the piece?";
-
-	return;
-
-
-}*/
-
-std::vector<piece> generateStandard() 
-{
-	const int width{ 8 };
-	const int height{ 8 };
-	width;
-	height;
-
-	std::vector<piece> board(static_cast<size_t>(width * height));
+	// Just allows the player to input the position with digit or letter first
+	if (isalpha(pos.front()) && isdigit(pos.back()))
+	{
+		colLetter = static_cast<char>(tolower(pos.front()));
+		rowNum = pos.back() - '0';
+	}
+	else if (isalpha(pos.back()) && isdigit(pos.front())) {
+		colLetter = static_cast<char>(tolower(pos.back()));
+		rowNum = pos.front() - '0';
+	}
+	else {
+		std::cout << "Improper notation. Please provide a valid file and rank.";
+		return NULL;
+	}
 
 #ifdef DEBUG
-	std::cout << "The size of this board is: " << board.capacity() << '\n';
+	std::cout << "The selected position is in file " << colLetter << ", rank " << rowNum << '\n';
 #endif
 
-	for (int i{ 0 }; i < width * 2; i++)
+	for (size_t i = 0; i < sizeof(board.algNotationLetter) / sizeof(board.algNotationLetter[0]); ++i)
 	{
-		if (i >= width) { 
-			board.at(static_cast<size_t>(i)) = piece::blackPawn();
-		} else if (i == 0 || i == 7) {
-			board.at(static_cast<size_t>(i))= piece::blackRook();
-		} else if (i == 1 || i == 6) {
-			board.at(static_cast<size_t>(i)) = piece::blackKnight();
-		} else if (i == 2 || i == 5) {
-			board.at(static_cast<size_t>(i)) = piece::blackBishop();
-		} else if (i == 3) {
-			board.at(static_cast<size_t>(i)) = piece::blackQueen();
-		} else if (i == 4) {
-			board.at(static_cast<size_t>(i)) = piece::blackKing();
+		if (rowNum > board.getHeight() || rowNum < 1)
+			break;
+		if (board.algNotationLetter[i] == colLetter)
+		{
+#ifdef DEBUG
+			std::cout << "The index position of " << pos << " is " << board.getSize() - (board.getWidth() - i) - (board.getWidth() * (rowNum - 1)) << '\n';
+#endif
+			return board.getSize() - (board.getWidth() - i) - (board.getWidth() * (rowNum - 1));
 		}
 	}
-
-	for (int i{ static_cast<int>(board.size()) - (width * 2) }; i <= board.size(); i++)
-	{
-		if (i <= 55) {
-			board.at(static_cast<size_t>(i)) = piece::whitePawn();
-		} else if (i == 56 || i == 63) {
-			board.at(static_cast<size_t>(i)) = piece::whiteRook();
-		} else if (i == 57 || i == 62) {
-			board.at(static_cast<size_t>(i)) = piece::whiteKnight();
-		} else if (i == 58 || i == 61) {
-			board.at(static_cast<size_t>(i)) = piece::whiteBishop();
-		} else if (i == 59) {
-			board.at(static_cast<size_t>(i)) = piece::whiteQueen();
-		} else if (i == 60) {
-			board.at(static_cast<size_t>(i)) = piece::whiteKing();
-		}
-	}
-
-
-	return board;
+	 std::cout << "The board position inputted is out of the boards bounds \n";
+	 return NULL;
 }
 
-/* 
+
+/*
 * algNotation___ -> Algebraic notation for the chest board
 * tracker -> keeps track of index when putting pieces onto board
 * textWidth -> 	how many characters wide the board is
-* 
 */
-void makeBoard(int width, int height,std::vector<piece> boardState)
+void boards::makeBoard (boards board)
 {
-	char algNotationLtr[8] = { 'a','b','c','d','e','f','g','h' };
+	size_t height = board.getHeight();
+	size_t width = board.getWidth();
 
-	std::vector<int> algNotationNums;
-	for (int i = height; i > 0; i--)
+	std::vector<size_t> algNotationNums;
+	for (size_t i = height; i > 0; i--)
 		algNotationNums.push_back(i);
-	
+
 	size_t tracker{ 0 };
-	
-	const int textWidth{ 6 + ((width - 1) * 5) };
+
+	const size_t textWidth{ 6 + ((width - 1) * 5) };
 
 	// Generates board
-	for (int i{ 0 }; i< (width + height) + 1; i++)
+	for (size_t i{ 0 }; i < (width + height) + 1; i++)
 	{
 		// creates final dividing line and algebraic letter notation
 		if (i == (width + height))
 		{
 			std::cout << "  ";
-			for (int j{ 0 }; j < textWidth; j++)
+			for (size_t j{ 0 }; j < textWidth; j++)
 			{
 				std::cout << "-";
 			}
 			std::cout << "\n";
 
 			std::cout << ' ';
-			for (int j{ 0 }; j < width; j++)
+			for (size_t j{ 0 }; j < width; j++)
 			{
-				std::cout << "    " << algNotationLtr[j];
+				std::cout << "    " <<  board.algNotationLetter[j];
 			}
-			std::cout << "\n";
+			std::cout << "\n\n";
 			return;
 		}
 
@@ -149,25 +98,62 @@ void makeBoard(int width, int height,std::vector<piece> boardState)
 		if (((i % 2) == 0))
 		{
 			std::cout << "  ";
-			for (int j{ 0 }; j < textWidth; j++)
+			for (size_t j{ 0 }; j < textWidth; j++)
 			{
 				std::cout << "-";
 			}
 			std::cout << "\n";
-		} else {
-			std::cout << algNotationNums[static_cast<size_t>(i/2)] << " ";
-			for (int j{ 0 }; j < width; j++)
+		}
+		else {
+			std::cout << algNotationNums[i / 2] << " ";
+			for (size_t j{ 0 }; j < width; j++)
 			{
 				// Case to print king as KNG and Knights as K for clarity
-				if(boardState[tracker].name == 'K')
-					std::cout << '|' << boardState[tracker].team << "KNG";
-				else if (boardState[tracker].name == 'H')
-					std::cout << '|' << ' ' << boardState[tracker].team << 'K' << ' ';
+				if (board.mainBoard[tracker].name == 'K')
+					std::cout << '|' << board.mainBoard[tracker].team << "KNG";
+				else if (board.mainBoard[tracker].name == 'H')
+					std::cout << '|' << ' ' << board.mainBoard[tracker].team << 'K' << ' ';
 				else
-					std::cout << '|' << ' ' << boardState[tracker].team << boardState[tracker].name << ' ';
+					std::cout << '|' << ' ' << board.mainBoard[tracker].team << board.mainBoard[tracker].name << ' ';
 				tracker++;
 			}
 			std::cout << "|\n";
 		}
 	}
+}
+
+
+boards standardBoard()
+{
+	boards standardBoard;
+
+	standardBoard.setHeight(8);
+	standardBoard.setWidth(8);
+	standardBoard.mainBoard.resize(standardBoard.getWidth() * standardBoard.getHeight());
+#ifdef DEBUG
+	std::cout << "The board is of length: " << standardBoard.getSize() << ", width: " << standardBoard.getWidth() << ", and height: " << standardBoard.getHeight() << "\n\n";
+#endif
+	standardBoard.mainBoard.at(0) = piece::blackRook();
+	standardBoard.mainBoard.at(1) = piece::blackKnight();
+	standardBoard.mainBoard.at(2) = piece::blackBishop();
+	standardBoard.mainBoard.at(3) = piece::blackQueen();
+	standardBoard.mainBoard.at(4) = piece::blackKing();
+	standardBoard.mainBoard.at(5) = piece::blackBishop();
+	standardBoard.mainBoard.at(6) = piece::blackKnight();
+	standardBoard.mainBoard.at(7) = piece::blackRook();
+	for (size_t i{ 8 }; i < 16; i++)
+		standardBoard.mainBoard.at(i) = piece::blackPawn();
+
+	standardBoard.mainBoard.at(56) = piece::whiteRook();
+	standardBoard.mainBoard.at(57) = piece::whiteKnight();
+	standardBoard.mainBoard.at(58) = piece::whiteBishop();
+	standardBoard.mainBoard.at(59) = piece::whiteQueen();
+	standardBoard.mainBoard.at(60) = piece::whiteKing();
+	standardBoard.mainBoard.at(61) = piece::whiteBishop();
+	standardBoard.mainBoard.at(62) = piece::whiteKnight();
+	standardBoard.mainBoard.at(63) = piece::whiteRook();
+	for (size_t i{ 48 }; i < 56; i++)
+		standardBoard.mainBoard.at(i) = piece::whitePawn();
+
+	return standardBoard;
 }

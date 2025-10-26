@@ -23,7 +23,7 @@
 */
 
 // Given a position in algebraic notation, converts it to an index for vector access
-int algNotToI(std::string_view pos, int width);
+//int algNotToI(std::string_view pos, int width);
 
 class piece {
 public:
