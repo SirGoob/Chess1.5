@@ -17,10 +17,8 @@ size_t algNotToI(std::string_view pos, const boards& board)
 
     if (pos.length() != 2)
     {
-<<<<<<< HEAD
-=======
+
         //std::cout << "Improper notation.\n";
->>>>>>> master
         return static_cast<size_t>(-1);
     }
 

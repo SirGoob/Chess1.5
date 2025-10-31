@@ -93,13 +93,16 @@ void turn(boards& board)
 
 	printBoard(board);
 	std::cout << "It is turn " << turnCounter << ", ";
+
 	if (playingTeam == 'W') 
 	{
-		std::cout << "white team's turn.\n";
+		std::cout << "white team's turn.";
 	} else {
-		std::cout << "black team's turn.\n";
+		std::cout << "black team's turn.";
 	}
-
+	if (turnCounter < 4)
+		std::cout << " (Enter positions in algebraic notation form. Ex: a7, f2, etc.)";
+	std::cout << '\n';
 	size_t indexPos = getValidPieceIndex(board, playingTeam);
 	piece selectedPiece = board.mainBoard[indexPos];
 	size_t destination = getValidMove(board, selectedPiece.getPieceMoves(selectedPiece.name, indexPos, board));
