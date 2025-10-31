@@ -1,127 +1,88 @@
 #include <iostream>
-#include <vector>
-#include <cstdlib>
-#include <algorithm>
-#include <cctype>
-#include "pieces.h"
 #include "boardOperations.h"
-#define DEBUG
+#include "utility.h"
+#include "logic.h"
+//#define DEBUG
 
-size_t algNotToI(std::string_view pos, boards board)
-{
-	char colLetter;
-	int rowNum;
 
-	if (pos.length() != 2)
+ char boards::checkForWinner()
+ {
+	for (char i : whiteTeamsCapturedPieces)
 	{
-		std::cout << "Improper notation.\n";
-		return NULL;
+		if (i == 'K')
+			return 'W';
 	}
 
-	// Just allows the player to input the position with digit or letter first
-	if (isalpha(pos.front()) && isdigit(pos.back()))
+	for (char i : blackTeamsCapturedPieces)
 	{
-		colLetter = static_cast<char>(tolower(pos.front()));
-		rowNum = pos.back() - '0';
+		if (i == 'K')
+			return 'B';
 	}
-	else if (isalpha(pos.back()) && isdigit(pos.front())) {
-		colLetter = static_cast<char>(tolower(pos.back()));
-		rowNum = pos.front() - '0';
-	}
-	else {
-		std::cout << "Improper notation. Please provide a valid file and rank.";
-		return NULL;
-	}
-
-#ifdef DEBUG
-	std::cout << "The selected position is in file " << colLetter << ", rank " << rowNum << '\n';
-#endif
-
-	for (size_t i = 0; i < sizeof(board.algNotationLetter) / sizeof(board.algNotationLetter[0]); ++i)
-	{
-		if (rowNum > board.getHeight() || rowNum < 1)
-			break;
-		if (board.algNotationLetter[i] == colLetter)
-		{
-#ifdef DEBUG
-			std::cout << "The index position of " << pos << " is " << board.getSize() - (board.getWidth() - i) - (board.getWidth() * (rowNum - 1)) << '\n';
-#endif
-			return board.getSize() - (board.getWidth() - i) - (board.getWidth() * (rowNum - 1));
-		}
-	}
-	 std::cout << "The board position inputted is out of the boards bounds \n";
-	 return NULL;
+	return ' ';
 }
 
+ void move(boards& board, size_t piecePos, size_t destination, char playingTeam)
+ {
+	 piece selectedPiece = board.mainBoard[piecePos];
 
-/*
-* algNotation___ -> Algebraic notation for the chest board
-* tracker -> keeps track of index when putting pieces onto board
-* textWidth -> 	how many characters wide the board is
-*/
-void boards::makeBoard (boards board)
-{
-	size_t height = board.getHeight();
-	size_t width = board.getWidth();
+	 if (playingTeam == 'W') {
+		 board.whiteTeamsCapturedPieces.push_back(board.mainBoard[destination].name);
+	 }
+	 else {
+		 board.blackTeamsCapturedPieces.push_back(board.mainBoard[destination].name);
+	 }
+	 selectedPiece.moved = true;
+	 board.mainBoard[destination] = selectedPiece;
+	 board.mainBoard[piecePos] = piece();
 
-	std::vector<size_t> algNotationNums;
-	for (size_t i = height; i > 0; i--)
-		algNotationNums.push_back(i);
+	 if (selectedPiece.name == 'P')
+	 {
+		 size_t width = board.getWidth();
+		 size_t boardSize = board.getSize();
 
-	size_t tracker{ 0 };
+		 bool shouldPromote = (selectedPiece.team == 'W' && destination < width) || (selectedPiece.team == 'B' && destination >= boardSize - width); 
 
-	const size_t textWidth{ 6 + ((width - 1) * 5) };
+		 if (shouldPromote)
+		 {
+			 char newPiece;
+			 deleteXLines(1);
+			 std::cout << "What would you like to promote your pawn to? (Q, R, B, H): ";
 
-	// Generates board
-	for (size_t i{ 0 }; i < (width + height) + 1; i++)
-	{
-		// creates final dividing line and algebraic letter notation
-		if (i == (width + height))
-		{
-			std::cout << "  ";
-			for (size_t j{ 0 }; j < textWidth; j++)
-			{
-				std::cout << "-";
-			}
-			std::cout << "\n";
+			 while (true)
+			 {
+				 std::cin >> newPiece;
+				 newPiece = static_cast<char>(toupper(newPiece));
 
-			std::cout << ' ';
-			for (size_t j{ 0 }; j < width; j++)
-			{
-				std::cout << "    " <<  board.algNotationLetter[j];
-			}
-			std::cout << "\n\n";
-			return;
-		}
+				 if (newPiece == 'Q' || newPiece == 'R' || newPiece == 'B' || newPiece == 'H')
+					 break;
 
-		// Creates dividing rows when even, squares with pieces when odd
-		if (((i % 2) == 0))
-		{
-			std::cout << "  ";
-			for (size_t j{ 0 }; j < textWidth; j++)
-			{
-				std::cout << "-";
-			}
-			std::cout << "\n";
-		}
-		else {
-			std::cout << algNotationNums[i / 2] << " ";
-			for (size_t j{ 0 }; j < width; j++)
-			{
-				// Case to print king as KNG and Knights as K for clarity
-				if (board.mainBoard[tracker].name == 'K')
-					std::cout << '|' << board.mainBoard[tracker].team << "KNG";
-				else if (board.mainBoard[tracker].name == 'H')
-					std::cout << '|' << ' ' << board.mainBoard[tracker].team << 'K' << ' ';
-				else
-					std::cout << '|' << ' ' << board.mainBoard[tracker].team << board.mainBoard[tracker].name << ' ';
-				tracker++;
-			}
-			std::cout << "|\n";
-		}
-	}
-}
+				 deleteXLines(1);
+				 std::cout << "Invalid choice. Please enter Q, R, B, or H: ";
+			 }
 
+			 board.promotePawn(destination, newPiece);
+		 }
+	 }
+ }
+
+ void boards::promotePawn(size_t position, char newPieceType)
+ {
+	 switch (toupper(newPieceType))
+	 {
+	 case 'Q':
+		 mainBoard[position].name = 'Q';
+		 break;
+	 case 'R':
+		 mainBoard[position].name = 'R';
+		 break;
+	 case 'B':
+		 mainBoard[position].name = 'B';
+		 break;
+	 case 'H':
+		 mainBoard[position].name = 'H';
+		 break;
+	 }
+ }
 
 boards standardBoard()
 {

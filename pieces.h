@@ -1,9 +1,6 @@
 #pragma once
-#include <cmath>
+#include <cstddef>
 #include <vector>
-#include <string>
-#include <iostream>
-
 
 /* Piece names are the following:
 * K - King (Will be displayed as B/W KNG to differentiate from knight)
@@ -22,8 +19,7 @@
 * I want these things to be changeable
 */
 
-// Given a position in algebraic notation, converts it to an index for vector access
-//int algNotToI(std::string_view pos, int width);
+class boards;
 
 class piece {
 public:
@@ -33,7 +29,7 @@ public:
     bool promotable = false;
     piece() : name(' '), team(' '), moved(false), promotable(false) {};
 
-    piece(char pieceName, char pieceTeam, bool pieceMoved)
+    piece(char pieceName, char pieceTeam, bool pieceMoved, bool promotable)
     {
         name = pieceName;
         team = pieceTeam;
@@ -42,28 +38,26 @@ public:
             promotable = true;
     }
     
-    static piece blackPawn()   { return piece('P', 'B', false); }
-    static piece blackQueen()  { return piece('Q', 'B', false); }
-    static piece blackKing()   { return piece('K', 'B', false); }
-    static piece blackKnight() { return piece('H', 'B', false); }
-    static piece blackRook()   { return piece('R', 'B', false); }
-    static piece blackBishop() { return piece('B', 'B', false); }
+    static piece blackPawn()   { return piece('P', 'B', false, false); }
+    static piece blackQueen()  { return piece('Q', 'B', false, false); }
+    static piece blackKing()   { return piece('K', 'B', false, false); }
+    static piece blackKnight() { return piece('H', 'B', false, false); }
+    static piece blackRook()   { return piece('R', 'B', false, false); }
+    static piece blackBishop() { return piece('B', 'B', false, false); }
 
-    static piece whitePawn()   { return piece('P', 'W', false); }
-    static piece whiteQueen()  { return piece('Q', 'W', false); }
-    static piece whiteKing()   { return piece('K', 'W', false); }
-    static piece whiteKnight() { return piece('H', 'W', false); }
-    static piece whiteRook()   { return piece('R', 'W', false); }
-    static piece whiteBishop() { return piece('B', 'W', false); }
+    static piece whitePawn()   { return piece('P', 'W', false, false); }
+    static piece whiteQueen()  { return piece('Q', 'W', false, false); }
+    static piece whiteKing()   { return piece('K', 'W', false, false); }
+    static piece whiteKnight() { return piece('H', 'W', false, false); }
+    static piece whiteRook()   { return piece('R', 'W', false, false); }
+    static piece whiteBishop() { return piece('B', 'W', false, false); }
 
-    // Add horizontal as a static member function declaration
-    static std::vector<size_t> rookMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> knightMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> bishopMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> pawnMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> queenMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
-    static std::vector<size_t> kingMoveList(int width, size_t piecePos, const std::vector<piece>& boardState);
+    static std::vector<size_t> rookMoveList(size_t piecePos, const boards &board);
+    static std::vector<size_t> knightMoveList(size_t piecePos, const boards &board);
+    static std::vector<size_t> bishopMoveList(size_t piecePos, const boards &board);
+    static std::vector<size_t> pawnMoveList(size_t piecePos, const boards &board);
+    static std::vector<size_t> queenMoveList(size_t piecePos, const boards &board);
+    static std::vector<size_t> kingMoveList(size_t piecePos, const boards &board);
 
-
-
+    static std::vector<size_t> getPieceMoves(char pieceName, size_t piecePos, const boards &board);
 };

@@ -3,10 +3,10 @@
 #include <vector>
 #include "pieces.h"
 #include "boardOperations.h"
-
+#include "utility.h"
+#include "logic.h"
 
 int main() {
-	boards::makeBoard(standardBoard());
-	algNotToI("a8", standardBoard());
-
+	boards board = standardBoard();
+	play(board);
 }
